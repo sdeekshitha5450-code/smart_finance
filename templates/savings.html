@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3">Savings Goals &amp; Emergency Fund</h1>
+
+<div class="hf-card p-4 mb-4">
+  <div class="row align-items-center g-3">
+    <div class="col-md-8">
+      <h2 class="h5 mb-1">Emergency Fund Tracker (6-Month Safety Cushion)</h2>
+      <p class="text-muted small mb-2">
+        Based on your average monthly expenses ({{ emergency.avg_monthly_expense|inr }}), your 6-month target is
+        <strong>{{ emergency.target_emergency|inr }}</strong>.
+      </p>
+      <div class="progress mb-1" style="height: 12px;">
+        {% set em_pct = (emergency.months_covered / 6 * 100) if emergency.target_emergency > 0 else 0 %}
+        <div class="progress-bar bg-success" style="width: {{ [em_pct, 100]|min }}%"></div>
+      </div>
+      <div class="small text-muted">
+        Saved in Emergency goals: {{ emergency.emergency_saved|inr }} &middot; Coverage: <strong>{{ "%.1f"|format(emergency.months_covered) }} months</strong>
+      </div>
+    </div>
+    <div class="col-md-4 text-md-end">
+      <div class="fs-3 fw-bold hf-num text-success">{{ "%.1f"|format(emergency.months_covered) }} / 6 mo</div>
+      <div class="small text-muted">Recommended Target</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="hf-card p-3">
+      <h2 class="h6 fw-semibold mb-3">Create New Savings Goal</h2>
+      <form method="post" action="{{ url_for('savings.add_goal') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-2">
+          <label class="form-label small">Goal Name</label>
+          <input type="text" name="name" class="form-control form-control-sm" placeholder="e.g. Emergency Fund or Gold" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">Target Amount (₹)</label>
+          <input type="number" name="target_amount" class="form-control form-control-sm" min="100" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">Starting Saved Amount (₹)</label>
+          <input type="number" name="current_amount" class="form-control form-control-sm" value="0" min="0">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small">Target Date</label>
+          <input type="date" name="target_date" class="form-control form-control-sm" min="{{ today_str }}" required>
+        </div>
+        <button type="submit" class="btn btn-success btn-sm w-100">Create Goal</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="row g-3">
+      {% for item in goal_cards %}
+        {% set g = item.goal %}
+        <div class="col-md-6">
+          <div class="hf-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <h3 class="h6 mb-0">{{ g.name }}</h3>
+                <div class="small text-muted">Target by {{ g.target_date }} ({{ item.months_left }} mo left)</div>
+              </div>
+              <form method="post" action="{{ url_for('savings.delete_goal', goal_id=g.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
+              </form>
+            </div>
+            <div class="d-flex justify-content-between small hf-num mb-1">
+              <span>{{ g.current_amount|inr }} saved</span>
+              <span>Goal: {{ g.target_amount|inr }}</span>
+            </div>
+            <div class="progress mb-2"><div class="progress-bar bg-success" style="width: {{ item.pct }}%"></div></div>
+            <div class="small mb-3">
+              <strong>{{ "%.1f"|format(item.raw_pct) }}% complete</strong> &middot;
+              Need <strong>{{ item.required_monthly|inr }}/month</strong> to reach on time
+            </div>
+            <form method="post" action="{{ url_for('savings.add_contribution', goal_id=g.id) }}" class="d-flex gap-1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="number" name="amount" class="form-control form-control-sm" placeholder="Add ₹" min="1" required>
+              <input type="text" name="note" class="form-control form-control-sm" placeholder="Note">
+              <button type="submit" class="btn btn-sm btn-outline-success">Add</button>
+            </form>
+          </div>
+        </div>
+      {% else %}
+        <div class="col-12"><div class="hf-card p-4 text-center text-muted">No savings goals yet. Create your first goal on the left!</div></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+:root {
+  --hf-primary: #0f766e;
+  --hf-primary-dark: #115e59;
+  --hf-bg: #f8fafc;
+  --hf-border: #e2e8f0;
+}
+
+body {
+  background-color: var(--hf-bg);
+  color: #0f172a;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.hf-card {
+  background: #ffffff;
+  border: 1px solid var(--hf-border);
+  border-radius: 10px;
+}
+
+.hf-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.navbar-brand img {
+  height: 28px;
+  width: 28px;
+}
+
+.progress {
+  height: 10px;
+  border-radius: 6px;
+}
+
+.chat-box {
+  height: 380px;
+  overflow-y: auto;
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.chat-bubble-user {
+  background: #0f766e;
+  color: #ffffff;
+  border-radius: 12px 12px 2px 12px;
+  padding: 0.65rem 0.9rem;
+  max-width: 80%;
+  margin-left: auto;
+}
+
+.chat-bubble-bot {
+  background: #ffffff;
+  border: 1px solid var(--hf-border);
+  color: #0f172a;
+  border-radius: 12px 12px 12px 2px;
+  padding: 0.65rem 0.9rem;
+  max-width: 85%;
+  white-space: pre-line;
+}

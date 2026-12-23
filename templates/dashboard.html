@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h1 class="h3 mb-1">Namaste, {{ current_user.name }}</h1>
+    <p class="text-muted small mb-0">Household summary for {{ month_key }} &middot; {{ current_user.state }}</p>
+  </div>
+  <a href="{{ url_for('budget.budget_home') }}" class="btn btn-success btn-sm">+ Add Income / Expense</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="hf-card p-3">
+      <div class="text-muted small">{{ t.monthly_income }}</div>
+      <div class="fs-4 fw-bold hf-num text-success">{{ total_income|inr }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="hf-card p-3">
+      <div class="text-muted small">{{ t.monthly_expenses }}</div>
+      <div class="fs-4 fw-bold hf-num text-dark">{{ total_expenses|inr }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="hf-card p-3">
+      <div class="text-muted small">{{ t.net_savings }}</div>
+      <div class="fs-4 fw-bold hf-num {{ 'text-success' if net_savings >= 0 else 'text-danger' }}">{{ net_savings|inr }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="hf-card p-3">
+      <div class="text-muted small">{{ t.savings_rate }}</div>
+      <div class="fs-4 fw-bold hf-num">{{ "%.1f"|format(savings_rate) }}%</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="hf-card p-3 h-100">
+      <h2 class="h6 fw-semibold mb-3">Expense Breakdown ({{ month_key }})</h2>
+      <canvas id="expensePieChart" height="240"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="hf-card p-3 h-100">
+      <h2 class="h6 fw-semibold mb-3">6-Month Income vs Expenses</h2>
+      <canvas id="incomeExpenseTrendChart" height="175"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="hf-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-semibold mb-0">{{ t.savings }}</h2>
+        <a href="{{ url_for('savings.savings_home') }}" class="small">Manage</a>
+      </div>
+      <div class="mb-3 p-2 bg-light rounded small">
+        <strong>{{ t.emergency_fund }}:</strong> {{ "%.1f"|format(emergency.months_covered) }} / 6 months covered
+        <div class="text-muted">Target: {{ emergency.target_emergency|inr }}</div>
+      </div>
+      {% for g in goals %}
+        {% set pct = (g.current_amount / g.target_amount * 100) if g.target_amount > 0 else 0 %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1">
+            <span class="fw-medium">{{ g.name }}</span>
+            <span class="hf-num">{{ g.current_amount|inr }} / {{ g.target_amount|inr }}</span>
+          </div>
+          <div class="progress"><div class="progress-bar bg-success" style="width: {{ [pct, 100]|min }}%"></div></div>
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">No savings goals yet. Create one in Savings Goals.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="hf-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-semibold mb-0">{{ t.top_schemes }}</h2>
+        <a href="{{ url_for('schemes.schemes_for_me') }}" class="small">View all</a>
+      </div>
+      {% for s in top_schemes %}
+        <div class="border-bottom pb-2 mb-2">
+          <div class="fw-semibold small">{{ s.name }}</div>
+          <div class="text-muted small">{{ s.category|title }} &middot; {{ s.state }}</div>
+          <a href="{{ s.official_url }}" target="_blank" rel="noopener noreferrer" class="small">Official portal</a>
+        </div>
+      {% else %}
+        <p class="text-muted small">Update your profile to match government schemes.</p>
+      {% endfor %}
+      <p class="text-muted small mb-0 mt-2">{{ t.disclaimer_scheme }}</p>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="hf-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-semibold mb-0">{{ t.advisor_tips }}</h2>
+        <a href="{{ url_for('advisor.advisor_home') }}" class="small">Ask Advisor</a>
+      </div>
+      {% for tip in tips %}
+        <div class="alert alert-{{ tip.level }} py-2 px-3 small mb-2">
+          <div class="fw-semibold">{{ tip.title }}</div>
+          <div>{{ tip.message }}</div>
+        </div>
+      {% endfor %}
+      <p class="text-muted small mb-0">{{ t.disclaimer_advisor }}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  initDashboardCharts(
+    {{ cat_labels|tojson }},
+    {{ cat_values|tojson }},
+    {{ trend_labels|tojson }},
+    {{ trend_income|tojson }},
+    {{ trend_expense|tojson }}
+  );
+</script>
+{% endblock %}

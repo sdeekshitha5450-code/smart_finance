@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="hf-card p-4">
+      <h2 class="h4 mb-2">Create Your Family Account</h2>
+      <p class="text-muted small mb-4">Your profile helps match central and state government schemes accurately.</p>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Full Name *</label>
+            <input type="text" name="name" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email *</label>
+            <input type="email" name="email" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Password (min 6 chars) *</label>
+            <input type="password" name="password" class="form-control" minlength="6" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Age</label>
+            <input type="number" name="age" class="form-control" value="32" min="1" max="110">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Family Size</label>
+            <input type="number" name="family_size" class="form-control" value="4" min="1" max="30">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">State</label>
+            <select name="state" class="form-select">
+              {% for s in states %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Monthly Household Income (₹)</label>
+            <input type="number" name="monthly_income" class="form-control" value="25000" min="0" step="500">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Occupation</label>
+            <select name="occupation" class="form-select">
+              <option value="salaried">Salaried</option>
+              <option value="self-employed">Self-Employed</option>
+              <option value="farmer">Farmer</option>
+              <option value="student">Student</option>
+              <option value="homemaker">Homemaker</option>
+              <option value="unemployed">Unemployed</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Gender</label>
+            <select name="gender" class="form-select">
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Category</label>
+            <select name="social_category" class="form-select">
+              <option value="General">General</option>
+              <option value="OBC">OBC</option>
+              <option value="SC">SC</option>
+              <option value="ST">ST</option>
+            </select>
+          </div>
+          <div class="col-md-4 d-flex align-items-end">
+            <div class="form-check mb-2">
+              <input type="checkbox" name="is_bpl" class="form-check-input" id="bplCheck">
+              <label class="form-check-label" for="bplCheck">BPL Ration Card Holder</label>
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-success mt-4 w-100">Create Account</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

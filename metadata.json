@@ -1,0 +1,6 @@
+{
+  "name": "HomeFinance Guide",
+  "description": "Separate Personal Family and Business expense tracker, savings goals, and financial planning assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

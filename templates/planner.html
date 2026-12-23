@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-1">Financial Planning Calculators</h1>
+<p class="text-muted small mb-4">Simple tools to estimate savings growth, loan EMIs, retirement needs, and monthly goal targets. {{ t.disclaimer_advisor }}</p>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="hf-card p-4 h-100">
+      <h2 class="h5 mb-3">1. SIP / Recurring Deposit Calculator</h2>
+      <div class="row g-2 mb-3">
+        <div class="col-4"><label class="form-label small">Monthly (₹)</label><input id="sipMonthly" type="number" class="form-control form-control-sm" value="3000" oninput="calculateSIP()"></div>
+        <div class="col-4"><label class="form-label small">Rate (% p.a.)</label><input id="sipRate" type="number" class="form-control form-control-sm" value="10" step="0.5" oninput="calculateSIP()"></div>
+        <div class="col-4"><label class="form-label small">Years</label><input id="sipYears" type="number" class="form-control form-control-sm" value="10" oninput="calculateSIP()"></div>
+      </div>
+      <div class="bg-light p-3 rounded small">
+        <div>Total Invested: <strong id="sipInvested" class="hf-num">₹3,60,000</strong></div>
+        <div>Estimated Returns: <strong id="sipGain" class="hf-num text-success">₹2,59,656</strong></div>
+        <div class="fs-6 mt-1">Maturity Value: <strong id="sipTotal" class="hf-num">₹6,19,656</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="hf-card p-4 h-100">
+      <h2 class="h5 mb-3">2. Loan EMI Calculator</h2>
+      <div class="row g-2 mb-3">
+        <div class="col-4"><label class="form-label small">Loan (₹)</label><input id="emiPrincipal" type="number" class="form-control form-control-sm" value="500000" oninput="calculateEMI()"></div>
+        <div class="col-4"><label class="form-label small">Interest (%)</label><input id="emiRate" type="number" class="form-control form-control-sm" value="9.5" step="0.1" oninput="calculateEMI()"></div>
+        <div class="col-4"><label class="form-label small">Tenure (Yrs)</label><input id="emiYears" type="number" class="form-control form-control-sm" value="5" oninput="calculateEMI()"></div>
+      </div>
+      <div class="bg-light p-3 rounded small">
+        <div class="fs-6">Monthly EMI: <strong id="emiMonthly" class="hf-num text-danger">₹10,501</strong></div>
+        <div>Total Interest: <strong id="emiInterest" class="hf-num">₹1,30,056</strong></div>
+        <div>Total Payable: <strong id="emiTotal" class="hf-num">₹6,30,056</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="hf-card p-4 h-100">
+      <h2 class="h5 mb-3">3. Retirement Corpus Estimator</h2>
+      <div class="row g-2 mb-3">
+        <div class="col-3"><label class="form-label small">Age</label><input id="retAge" type="number" class="form-control form-control-sm" value="34" oninput="calculateRetirement()"></div>
+        <div class="col-3"><label class="form-label small">Retire Age</label><input id="retTargetAge" type="number" class="form-control form-control-sm" value="60" oninput="calculateRetirement()"></div>
+        <div class="col-3"><label class="form-label small">Expense/mo</label><input id="retExpense" type="number" class="form-control form-control-sm" value="28000" oninput="calculateRetirement()"></div>
+        <div class="col-3"><label class="form-label small">Inflation %</label><input id="retInflation" type="number" class="form-control form-control-sm" value="6" step="0.5" oninput="calculateRetirement()"></div>
+      </div>
+      <div class="bg-light p-3 rounded small">
+        <div>Est. Monthly Expense at Retirement: <strong id="retFutureExpense" class="hf-num"></strong></div>
+        <div class="fs-6 mt-1">Suggested Retirement Corpus (25x annual): <strong id="retCorpus" class="hf-num text-success"></strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="hf-card p-4 h-100">
+      <h2 class="h5 mb-3">4. Goal-Based Monthly Savings Calculator</h2>
+      <div class="row g-2 mb-3">
+        <div class="col-4"><label class="form-label small">Goal Target (₹)</label><input id="goalCalcTarget" type="number" class="form-control form-control-sm" value="150000" oninput="calculateGoalMonthly()"></div>
+        <div class="col-4"><label class="form-label small">Saved Already</label><input id="goalCalcCurrent" type="number" class="form-control form-control-sm" value="30000" oninput="calculateGoalMonthly()"></div>
+        <div class="col-4"><label class="form-label small">Months Left</label><input id="goalCalcMonths" type="number" class="form-control form-control-sm" value="18" oninput="calculateGoalMonthly()"></div>
+      </div>
+      <div class="bg-light p-3 rounded small">
+        <div class="fs-6">Monthly Saving Required: <strong id="goalCalcMonthly" class="hf-num text-success"></strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  calculateSIP();
+  calculateEMI();
+  calculateRetirement();
+  calculateGoalMonthly();
+</script>
+{% endblock %}

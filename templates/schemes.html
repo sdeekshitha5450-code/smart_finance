@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-1">Government Schemes Directory</h1>
+    <p class="text-muted small mb-0">Explore central and state welfare, savings, pension, health, and education schemes.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('schemes.schemes_for_me') }}" class="btn btn-success btn-sm">Check Schemes for Me</a>
+    {% if current_user.is_admin %}
+      <a href="{{ url_for('schemes.manage_schemes') }}" class="btn btn-outline-dark btn-sm">Manage Schemes</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="alert alert-warning small mb-3">{{ t.disclaimer_scheme }}</div>
+
+<form method="get" class="hf-card p-3 mb-4 row g-2 align-items-end">
+  <div class="col-md-5">
+    <label class="form-label small">Search keyword</label>
+    <input type="text" name="q" value="{{ keyword }}" class="form-control form-control-sm" placeholder="e.g. pension, girl child, housing, Karnataka">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label small">Category</label>
+    <select name="category" class="form-select form-select-sm">
+      <option value="">All categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat }}" {{ 'selected' if selected_category == cat }}>{{ cat|title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small">State</label>
+    <select name="state" class="form-select form-select-sm">
+      <option value="">All states</option>
+      {% for st in states %}
+        <option value="{{ st }}" {{ 'selected' if selected_state == st }}>{{ st }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-flex gap-2">
+    <button type="submit" class="btn btn-dark btn-sm w-100">Filter</button>
+  </div>
+</form>
+
+<div class="row g-3">
+  {% for s in schemes %}
+    <div class="col-md-6">
+      <div class="hf-card p-3 h-100 d-flex flex-column justify-content-between">
+        <div>
+          <div class="text-muted small mb-1">{{ s.category|title }} &middot; {{ s.state }}</div>
+          <h2 class="h6 fw-bold mb-2">{{ s.name }}</h2>
+          <p class="small mb-2">{{ s.description }}</p>
+          <p class="small mb-2"><strong>Benefits:</strong> {{ s.benefits }}</p>
+          <p class="small text-muted mb-2"><strong>How to apply:</strong> {{ s.how_to_apply }}</p>
+        </div>
+        <div class="pt-2 border-top d-flex justify-content-between align-items-center small">
+          <span class="text-muted">Gender: {{ s.gender }} &middot; BPL: {{ 'Required' if s.bpl_required else 'Optional' }}</span>
+          <a href="{{ s.official_url }}" target="_blank" rel="noopener noreferrer" class="fw-semibold">Official Portal &rarr;</a>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="col-12"><div class="hf-card p-4 text-center text-muted">No schemes matched your filters.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

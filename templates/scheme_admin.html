@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3">Admin: Manage Government Schemes</h1>
+<p class="text-muted small">Updates saved here update both the SQLite database and <code>data/schemes.json</code>.</p>
+
+<div class="hf-card p-4 mb-4">
+  <h2 class="h6 fw-semibold mb-3">Add or Update a Scheme (by exact name)</h2>
+  <form method="post" class="row g-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-6">
+      <label class="form-label small">Scheme Name *</label>
+      <input type="text" name="name" class="form-control form-control-sm" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Category</label>
+      <select name="category" class="form-select form-select-sm">
+        {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">State ("All" or state name)</label>
+      <input type="text" name="state" class="form-control form-control-sm" value="All">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Min Age</label>
+      <input type="number" name="min_age" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Max Age</label>
+      <input type="number" name="max_age" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Max Annual Income (₹)</label>
+      <input type="number" name="max_annual_income" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Gender ("All", "Female", "Male")</label>
+      <input type="text" name="gender" class="form-control form-control-sm" value="All">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label small">Occupations (comma-separated or "All")</label>
+      <input type="text" name="occupations" class="form-control form-control-sm" value="All">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label small">Official URL (https://...) *</label>
+      <input type="url" name="official_url" class="form-control form-control-sm" required>
+    </div>
+    <div class="col-12">
+      <label class="form-label small">Description *</label>
+      <textarea name="description" class="form-control form-control-sm" rows="2" required></textarea>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label small">Benefits *</label>
+      <textarea name="benefits" class="form-control form-control-sm" rows="2" required></textarea>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label small">How to Apply *</label>
+      <textarea name="how_to_apply" class="form-control form-control-sm" rows="2" required></textarea>
+    </div>
+    <div class="col-12">
+      <div class="form-check">
+        <input type="checkbox" name="bpl_required" class="form-check-input" id="adminBpl">
+        <label class="form-check-label small" for="adminBpl">BPL Card Required</label>
+      </div>
+    </div>
+    <div class="col-12"><button type="submit" class="btn btn-success btn-sm">Save Scheme</button></div>
+  </form>
+</div>
+
+<div class="hf-card p-3">
+  <h2 class="h6 fw-semibold mb-2">Seeded Schemes ({{ schemes|length }})</h2>
+  <ul class="list-group list-group-flush small">
+    {% for s in schemes %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span><strong>{{ s.name }}</strong> ({{ s.category }} &middot; {{ s.state }})</span>
+        <a href="{{ s.official_url }}" target="_blank" rel="noopener noreferrer">Official Site</a>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}
